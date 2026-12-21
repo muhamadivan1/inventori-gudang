@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Inventori" targetNamespace="https://github.com/muhamadivan1/inventori-gudang" exporter="inventori-docs-generator" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_Purchase">
+    <bpmn:participant id="Pool_Purchase" name="Proses Pengadaan Barang (To-Be)" processRef="Process_Purchase" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Purchase" name="Pengadaan dan Penerimaan Barang" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="lane_buy" name="Staf Pembelian">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_revise</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_send</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_mgr" name="Manajer Gudang">
+        <bpmn:flowNodeRef>t_review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_wh" name="Staf Gudang">
+        <bpmn:flowNodeRef>t_receive</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_sys" name="Sistem Inventori">
+        <bpmn:flowNodeRef>s_stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_full</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Stok menipis terdeteksi">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="t_create" name="Susun PO dari saran stok menipis">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_revise" name="Perbaiki PO sesuai alasan">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_review" name="Periksa harga dan kebutuhan">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_ok" name="PO disetujui?">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_send" name="Kirim PO ke pemasok">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_receive" name="Terima barang, cek fisik dan surat jalan">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="s_stock" name="Tambah stok, catat kartu stok, hitung harga pokok">
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_full" name="Diterima lengkap?">
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="end" name="PO selesai">
+      <bpmn:incoming>f10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="t_create" />
+    <bpmn:sequenceFlow id="f2" sourceRef="t_create" targetRef="t_review" />
+    <bpmn:sequenceFlow id="f3" sourceRef="t_review" targetRef="g_ok" />
+    <bpmn:sequenceFlow id="f4" name="Ya" sourceRef="g_ok" targetRef="t_send" />
+    <bpmn:sequenceFlow id="f5" name="Tidak" sourceRef="g_ok" targetRef="t_revise" />
+    <bpmn:sequenceFlow id="f6" sourceRef="t_revise" targetRef="t_review" />
+    <bpmn:sequenceFlow id="f7" sourceRef="t_send" targetRef="t_receive" />
+    <bpmn:sequenceFlow id="f8" sourceRef="t_receive" targetRef="s_stock" />
+    <bpmn:sequenceFlow id="f9" sourceRef="s_stock" targetRef="g_full" />
+    <bpmn:sequenceFlow id="f10" name="Ya" sourceRef="g_full" targetRef="end" />
+    <bpmn:sequenceFlow id="f11" name="Belum: sisa menyusul" sourceRef="g_full" targetRef="t_receive" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Purchase">
+      <bpmndi:BPMNShape id="Pool_Purchase_di" bpmnElement="Pool_Purchase" isHorizontal="true"><dc:Bounds x="30" y="60" width="1380" height="680" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_buy_di" bpmnElement="lane_buy" isHorizontal="true"><dc:Bounds x="60" y="60" width="1350" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_mgr_di" bpmnElement="lane_mgr" isHorizontal="true"><dc:Bounds x="60" y="230" width="1350" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_wh_di" bpmnElement="lane_wh" isHorizontal="true"><dc:Bounds x="60" y="400" width="1350" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_sys_di" bpmnElement="lane_sys" isHorizontal="true"><dc:Bounds x="60" y="570" width="1350" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="92" y="127" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_create_di" bpmnElement="t_create"><dc:Bounds x="195" y="105" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_revise_di" bpmnElement="t_revise"><dc:Bounds x="355" y="105" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_review_di" bpmnElement="t_review"><dc:Bounds x="355" y="275" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_ok_di" bpmnElement="g_ok" isMarkerVisible="true"><dc:Bounds x="525" y="290" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_send_di" bpmnElement="t_send"><dc:Bounds x="645" y="105" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_receive_di" bpmnElement="t_receive"><dc:Bounds x="805" y="445" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_stock_di" bpmnElement="s_stock"><dc:Bounds x="965" y="615" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_full_di" bpmnElement="g_full" isMarkerVisible="true"><dc:Bounds x="1145" y="630" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="1282" y="637" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="128" y="145" /><di:waypoint x="195" y="145" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="250" y="185" /><di:waypoint x="250" y="315" /><di:waypoint x="355" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="465" y="315" /><di:waypoint x="525" y="315" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="575" y="315" /><di:waypoint x="630" y="315" /><di:waypoint x="630" y="145" /><di:waypoint x="645" y="145" /><bpmndi:BPMNLabel><dc:Bounds x="585" y="293.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="550" y="290" /><di:waypoint x="550" y="145" /><di:waypoint x="465" y="145" /><bpmndi:BPMNLabel><dc:Bounds x="560" y="175.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="410" y="185" /><di:waypoint x="410" y="275" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="700" y="185" /><di:waypoint x="700" y="485" /><di:waypoint x="805" y="485" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="860" y="525" /><di:waypoint x="860" y="655" /><di:waypoint x="965" y="655" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="1075" y="655" /><di:waypoint x="1145" y="655" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="1195" y="655" /><di:waypoint x="1282" y="655" /><bpmndi:BPMNLabel><dc:Bounds x="1205" y="633.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11"><di:waypoint x="1170" y="630" /><di:waypoint x="1170" y="485" /><di:waypoint x="915" y="485" /><bpmndi:BPMNLabel><dc:Bounds x="1180" y="493.0" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
